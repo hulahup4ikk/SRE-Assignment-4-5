@@ -1,0 +1,22 @@
+groups:
+  - name: microservices
+    rules:
+      - alert: OrderServiceDatabaseDisconnected
+        expr: order_database_connected == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: order-service
+        annotations:
+          summary: Order Service cannot connect to PostgreSQL
+          description: The Order Service health check reports a failed database connection.
+
+      - alert: OrderServiceDatabaseErrors
+        expr: rate(order_db_connection_errors_total[2m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: order-service
+        annotations:
+          summary: Order Service database connection errors detected
+          description: The Order Service is recording database connection failures.

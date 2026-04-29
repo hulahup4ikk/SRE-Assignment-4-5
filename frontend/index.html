@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microservices Platform</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f7fb;
+            color: #18202f;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            background: #172033;
+            color: #ffffff;
+            padding: 22px 28px;
+            border-bottom: 4px solid #2f8f83;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            color: #c9d4e5;
+            font-size: 14px;
+        }
+
+        main {
+            width: min(1260px, calc(100% - 32px));
+            margin: 22px auto 40px;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .toolbar h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .links a,
+        button {
+            border: 0;
+            border-radius: 6px;
+            background: #246bfe;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 0 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        button.secondary,
+        .links a.secondary {
+            background: #253044;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+
+        .panel {
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(32, 42, 62, 0.06);
+            padding: 18px;
+        }
+
+        .span-12 {
+            grid-column: span 12;
+        }
+
+        .span-8 {
+            grid-column: span 8;
+        }
+
+        .span-6 {
+            grid-column: span 6;
+        }
+
+        .span-4 {
+            grid-column: span 4;
+        }
+
+        .panel h3 {
+            margin: 0 0 14px;
+            font-size: 17px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .status-card {
+            border: 1px solid #dbe3ef;
+            border-left: 5px solid #9aa6b8;
+            border-radius: 6px;
+            padding: 12px;
+            min-height: 82px;
+        }
+
+        .status-card.healthy {
+            border-left-color: #1f9d6a;
+        }
+
+        .status-card.unhealthy {
+            border-left-color: #cc3340;
+        }
+
+        .status-card strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .status-card span {
+            color: #566174;
+            font-size: 13px;
+        }
+
+        form {
+            display: grid;
+            gap: 10px;
+        }
+
+        label {
+            display: grid;
+            gap: 5px;
+            color: #3e4a5c;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #c9d4e5;
+            border-radius: 6px;
+            color: #18202f;
+            font: inherit;
+            min-height: 38px;
+            padding: 8px 10px;
+        }
+
+        textarea {
+            min-height: 78px;
+            resize: vertical;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .auth-grid,
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .result {
+            background: #f7f9fc;
+            border: 1px solid #dbe3ef;
+            border-radius: 6px;
+            color: #344054;
+            margin-top: 12px;
+            min-height: 44px;
+            overflow: auto;
+            padding: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .item {
+            border: 1px solid #dbe3ef;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item small {
+            color: #667085;
+        }
+
+        .muted {
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .log {
+            max-height: 190px;
+            overflow: auto;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+        }
+
+        .log div {
+            border-bottom: 1px solid #e8edf5;
+            padding: 6px 0;
+        }
+
+        .chat-shell {
+            display: grid;
+            gap: 12px;
+        }
+
+        .chat-status {
+            color: #344054;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .chat-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .conversation {
+            display: grid;
+            gap: 10px;
+            max-height: 320px;
+            min-height: 180px;
+            margin-top: 0;
+            overflow: auto;
+        }
+
+        .empty-state {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-start;
+        }
+
+        .message-row.own {
+            align-items: flex-end;
+        }
+
+        .message-bubble {
+            max-width: min(85%, 520px);
+            background: #eef3ff;
+            border: 1px solid #dbe3ef;
+            border-radius: 6px;
+            padding: 10px 12px;
+            white-space: pre-wrap;
+        }
+
+        .message-row.own .message-bubble {
+            background: #246bfe;
+            border-color: #246bfe;
+            color: #ffffff;
+        }
+
+        .message-meta {
+            color: #667085;
+            font-size: 12px;
+        }
+
+        .message-row.own .message-meta {
+            text-align: right;
+        }
+
+        @media (max-width: 880px) {
+            .span-8,
+            .span-6,
+            .span-4 {
+                grid-column: span 12;
+            }
+
+            .chat-controls,
+            .auth-grid,
+            .result-grid,
+            .row,
+            .toolbar {
+                grid-template-columns: 1fr;
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Microservices Platform</h1>
+        <p>FastAPI services, PostgreSQL, Nginx, Prometheus, Grafana, and Terraform infrastructure.</p>
+    </header>
+
+    <main>
+        <div class="toolbar">
+            <h2>Operations Console</h2>
+            <div class="links">
+                <a id="prometheus-link" href="#" target="_blank" rel="noreferrer">Prometheus</a>
+                <a class="secondary" id="grafana-link" href="#" target="_blank" rel="noreferrer">Grafana</a>
+                <button class="secondary" id="refresh-health" type="button">Refresh Health</button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <section class="panel span-12">
+                <h3>Service Health</h3>
+                <div class="status-grid" id="service-status"></div>
+            </section>
+
+            <section class="panel span-6">
+                <h3>Authentication</h3>
+                <div class="auth-grid">
+                    <form id="login-form">
+                        <label>
+                            Username
+                            <input id="login-username" autocomplete="username">
+                        </label>
+                        <label>
+                            Password
+                            <input id="login-password" type="password" autocomplete="current-password">
+                        </label>
+                        <button type="submit">Log In</button>
+                    </form>
+                    <form id="register-form">
+                        <label>
+                            Username
+                            <input id="register-username" autocomplete="username">
+                        </label>
+                        <label>
+                            Email
+                            <input id="register-email" type="email" autocomplete="email">
+                        </label>
+                        <label>
+                            Password
+                            <input id="register-password" type="password" autocomplete="new-password">
+                        </label>
+                        <button type="submit">Register</button>
+                    </form>
+                </div>
+                <div class="result-grid">
+                    <div class="result" id="auth-result">Not authenticated.</div>
+                    <div class="result" id="register-result">No registration submitted.</div>
+                </div>
+            </section>
+
+            <section class="panel span-6">
+                <h3>Product Catalog</h3>
+                <div class="list" id="products-list"></div>
+            </section>
+
+            <section class="panel span-6">
+                <h3>Create Order</h3>
+                <form id="order-form">
+                    <div class="row">
+                        <label>
+                            User ID
+                            <input id="order-user" autocomplete="off" readonly>
+                        </label>
+                        <label>
+                            Quantity
+                            <input id="order-quantity" type="number" min="1" value="1">
+                        </label>
+                    </div>
+                    <label>
+                        Product
+                        <select id="order-product" disabled></select>
+                    </label>
+                    <button type="submit" disabled>Create Order</button>
+                </form>
+                <div class="result" id="order-result">No order created yet.</div>
+            </section>
+
+            <section class="panel span-6">
+                <h3>Chat</h3>
+                <div class="chat-shell">
+                    <div class="chat-status" id="chat-current-user">Log in to start chatting.</div>
+                    <div class="chat-controls">
+                        <label>
+                            Recipient
+                            <select id="chat-recipient" disabled></select>
+                        </label>
+                        <button class="secondary" id="refresh-chat" type="button" disabled>Refresh Conversation</button>
+                    </div>
+                    <div class="result conversation" id="message-thread">Chat history will appear here.</div>
+                    <form id="message-form">
+                        <label>
+                            Message
+                            <textarea id="message-content" autocomplete="off">Hello from the microservices console.</textarea>
+                        </label>
+                        <button id="send-message" type="submit" disabled>Send Message</button>
+                    </form>
+                    <div class="result" id="message-result">No message sent yet.</div>
+                </div>
+            </section>
+
+            <section class="panel span-6">
+                <h3>Users</h3>
+                <div class="list" id="users-list"></div>
+            </section>
+
+            <section class="panel span-6">
+                <h3>Activity Log</h3>
+                <div class="log result" id="activity-log"></div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const services = [
+            { name: 'Auth', path: '/api/auth/health' },
+            { name: 'Products', path: '/api/products/health' },
+            { name: 'Orders', path: '/api/orders/health' },
+            { name: 'Users', path: '/api/users/health' },
+            { name: 'Chat', path: '/api/chat/health' },
+            { name: 'Gateway', path: '/health' }
+        ];
+
+        const state = {
+            products: [],
+            users: [],
+            token: null,
+            currentUser: null,
+            activeConversationUserId: null
+        };
+
+        function configureExternalLinks() {
+            const host = window.location.hostname || 'localhost';
+            const protocol = window.location.protocol || 'http:';
+            document.getElementById('prometheus-link').href = `${protocol}//${host}:9090`;
+            document.getElementById('grafana-link').href = `${protocol}//${host}:3000`;
+        }
+
+        function log(message) {
+            const entry = document.createElement('div');
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            const logEl = document.getElementById('activity-log');
+            logEl.prepend(entry);
+        }
+
+        function formatJson(value) {
+            return JSON.stringify(value, null, 2);
+        }
+
+        function authHeaders() {
+            return state.token ? { Authorization: `Bearer ${state.token}` } : {};
+        }
+
+        function getUserById(userId) {
+            return state.users.find((user) => user.id === userId) || null;
+        }
+
+        function getUserLabel(userId) {
+            const user = getUserById(userId);
+            if (!user) {
+                return `User ${userId}`;
+            }
+            return user.full_name || user.username;
+        }
+
+        function renderEmptyConversation(message) {
+            const thread = document.getElementById('message-thread');
+            thread.innerHTML = '';
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = message;
+            thread.appendChild(empty);
+        }
+
+        function renderConversation(messages) {
+            const thread = document.getElementById('message-thread');
+            thread.innerHTML = '';
+
+            if (!messages.length) {
+                renderEmptyConversation('No messages in this conversation yet.');
+                return;
+            }
+
+            messages.forEach((message) => {
+                const row = document.createElement('div');
+                row.className = `message-row ${message.sender_id === state.currentUser?.user_id ? 'own' : ''}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                bubble.textContent = message.content;
+
+                const meta = document.createElement('div');
+                meta.className = 'message-meta';
+                const author = message.sender_id === state.currentUser?.user_id ? 'You' : getUserLabel(message.sender_id);
+                const timestamp = new Date(message.created_at || message.timestamp).toLocaleString();
+                meta.textContent = `${author} • ${timestamp}`;
+
+                row.appendChild(bubble);
+                row.appendChild(meta);
+                thread.appendChild(row);
+            });
+
+            thread.scrollTop = thread.scrollHeight;
+        }
+
+        function syncChatControls() {
+            const chatStatus = document.getElementById('chat-current-user');
+            const recipientSelect = document.getElementById('chat-recipient');
+            const refreshButton = document.getElementById('refresh-chat');
+            const messageInput = document.getElementById('message-content');
+            const sendButton = document.getElementById('send-message');
+
+            recipientSelect.innerHTML = '';
+
+            if (!state.currentUser) {
+                state.activeConversationUserId = null;
+                recipientSelect.disabled = true;
+                refreshButton.disabled = true;
+                messageInput.disabled = true;
+                sendButton.disabled = true;
+                chatStatus.textContent = 'Log in to start chatting.';
+                renderEmptyConversation('Chat history will appear here after login.');
+                return;
+            }
+
+            const recipients = state.users.filter((user) => user.id !== state.currentUser.user_id);
+            if (!recipients.length) {
+                state.activeConversationUserId = null;
+                recipientSelect.disabled = true;
+                refreshButton.disabled = true;
+                messageInput.disabled = true;
+                sendButton.disabled = true;
+                chatStatus.textContent = `Logged in as ${state.currentUser.username}. Register another user to start a conversation.`;
+                renderEmptyConversation('No other users are available for chat yet.');
+                return;
+            }
+
+            recipients.forEach((user) => {
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.textContent = `${user.full_name || user.username} (@${user.username})`;
+                recipientSelect.appendChild(option);
+            });
+
+            const activeRecipientExists = recipients.some((user) => user.id === state.activeConversationUserId);
+            state.activeConversationUserId = activeRecipientExists ? state.activeConversationUserId : recipients[0].id;
+            recipientSelect.value = state.activeConversationUserId;
+
+            const recipient = getUserById(state.activeConversationUserId);
+            chatStatus.textContent = `Logged in as ${state.currentUser.username}. Conversation with ${recipient?.full_name || recipient?.username}.`;
+            recipientSelect.disabled = false;
+            refreshButton.disabled = false;
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+        }
+
+        function syncOrderControls() {
+            const userInput = document.getElementById('order-user');
+            const productSelect = document.getElementById('order-product');
+            const quantityInput = document.getElementById('order-quantity');
+            const submitButton = document.querySelector('#order-form button[type="submit"]');
+            const isReady = Boolean(state.currentUser) && state.products.length > 0;
+
+            userInput.value = state.currentUser?.user_id || '';
+            productSelect.disabled = !isReady;
+            quantityInput.disabled = !isReady;
+            submitButton.disabled = !isReady;
+
+            if (!state.currentUser) {
+                document.getElementById('order-result').textContent = 'Log in to place an order.';
+            }
+        }
+
+        async function syncCurrentSession() {
+            if (!state.token) {
+                state.currentUser = null;
+                document.getElementById('order-user').value = '';
+                syncOrderControls();
+                syncChatControls();
+                return;
+            }
+
+            const session = await requestJson('/api/auth/verify', {
+                headers: authHeaders()
+            });
+
+            state.currentUser = session;
+            document.getElementById('order-user').value = session.user_id;
+            syncOrderControls();
+            syncChatControls();
+        }
+
+        async function establishSession(token) {
+            state.token = token;
+            try {
+                await syncCurrentSession();
+                await loadUsers();
+                await loadConversation(true);
+            } catch (error) {
+                state.token = null;
+                state.currentUser = null;
+                state.activeConversationUserId = null;
+                syncChatControls();
+                throw error;
+            }
+        }
+
+        async function loadConversation(silent = false) {
+            if (!state.currentUser || !state.activeConversationUserId) {
+                return;
+            }
+
+            try {
+                const conversation = await requestJson(
+                    `/api/chat/conversations/${state.currentUser.user_id}/${state.activeConversationUserId}`,
+                    { headers: authHeaders() }
+                );
+                renderConversation(conversation.messages || []);
+            } catch (error) {
+                if (!silent) {
+                    document.getElementById('message-result').textContent = error.message;
+                }
+                renderEmptyConversation(error.message);
+            }
+        }
+
+        function extractErrorMessage(detail) {
+            if (Array.isArray(detail)) {
+                return detail.map((item) => item.msg || JSON.stringify(item)).join('; ');
+            }
+
+            if (typeof detail === 'string') {
+                return detail;
+            }
+
+            if (detail) {
+                return JSON.stringify(detail);
+            }
+
+            return 'Request failed.';
+        }
+
+        async function requestJson(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    ...(options.headers || {})
+                }
+            });
+
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (error) {
+                data = { detail: 'Response was not JSON.' };
+            }
+
+            if (!response.ok) {
+                throw new Error(extractErrorMessage(data.detail) || `${response.status} ${response.statusText}`);
+            }
+
+            return data;
+        }
+
+        async function refreshHealth() {
+            const container = document.getElementById('service-status');
+            container.innerHTML = '';
+
+            const checks = await Promise.all(services.map(async (service) => {
+                try {
+                    const response = await fetch(service.path, { headers: { 'Accept': 'application/json' } });
+                    const data = await response.json();
+                    const healthy = response.ok && data.status === 'healthy';
+                    return { ...service, healthy, detail: data.database || data.service || 'reachable' };
+                } catch (error) {
+                    return { ...service, healthy: false, detail: error.message };
+                }
+            }));
+
+            checks.forEach((service) => {
+                const card = document.createElement('div');
+                card.className = `status-card ${service.healthy ? 'healthy' : 'unhealthy'}`;
+                card.innerHTML = `
+                    <strong>${service.name}</strong>
+                    <span>${service.healthy ? 'Healthy' : 'Unhealthy'} - ${service.detail}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function loadProducts() {
+            const products = await requestJson('/api/products/products');
+            state.products = products;
+
+            const list = document.getElementById('products-list');
+            const select = document.getElementById('order-product');
+            list.innerHTML = '';
+            select.innerHTML = '';
+
+            products.forEach((product) => {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML = `
+                    <strong>${product.name}</strong>
+                    <small>${product.category} | $${product.price} | stock: ${product.stock}</small>
+                    <p class="muted">${product.description}</p>
+                `;
+                list.appendChild(item);
+
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} - $${product.price}`;
+                select.appendChild(option);
+            });
+
+            syncOrderControls();
+        }
+
+        async function loadUsers() {
+            const users = await requestJson('/api/users/users');
+            state.users = users;
+
+            const list = document.getElementById('users-list');
+            list.innerHTML = '';
+
+            if (!users.length) {
+                list.innerHTML = '<div class="item"><small>No users registered yet.</small></div>';
+                syncChatControls();
+                return;
+            }
+
+            users.forEach((user) => {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML = `
+                    <strong>${user.full_name || user.username}</strong>
+                    <small>ID ${user.id} | ${user.username} | ${user.role || 'user'}</small>
+                    <p class="muted">${user.email}</p>
+                `;
+                list.appendChild(item);
+            });
+
+            syncChatControls();
+        }
+
+        document.getElementById('refresh-health').addEventListener('click', async () => {
+            await refreshHealth();
+            log('Health status refreshed.');
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const result = await requestJson('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+                await establishSession(result.access_token);
+                document.getElementById('auth-result').textContent = `Logged in as ${username}. Token expires in ${result.expires_in} seconds.`;
+                log(`Login succeeded for ${username}.`);
+            } catch (error) {
+                document.getElementById('auth-result').textContent = error.message;
+                log(`Login failed: ${error.message}`);
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const username = document.getElementById('register-username').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const result = await requestJson('/api/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, email, password })
+                });
+                await establishSession(result.access_token);
+                document.getElementById('auth-result').textContent = `Logged in as ${result.user.username}. Token expires in ${result.expires_in} seconds.`;
+                document.getElementById('register-result').textContent = formatJson(result.user);
+                document.getElementById('login-username').value = result.user.username;
+                document.getElementById('login-password').value = password;
+                log(`Registration succeeded for ${result.user.username}.`);
+            } catch (error) {
+                document.getElementById('register-result').textContent = error.message;
+                log(`Registration failed: ${error.message}`);
+            }
+        });
+
+        document.getElementById('chat-recipient').addEventListener('change', async (event) => {
+            state.activeConversationUserId = event.target.value;
+            syncChatControls();
+            await loadConversation();
+        });
+
+        document.getElementById('refresh-chat').addEventListener('click', async () => {
+            await loadConversation();
+            log('Conversation refreshed.');
+        });
+
+        document.getElementById('order-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!state.currentUser || !state.token) {
+                document.getElementById('order-result').textContent = 'Log in to place an order.';
+                return;
+            }
+
+            const productId = Number(document.getElementById('order-product').value);
+            const product = state.products.find((item) => item.id === productId);
+            const quantity = Number(document.getElementById('order-quantity').value);
+
+            if (!product) {
+                document.getElementById('order-result').textContent = 'Select a product first.';
+                return;
+            }
+
+            try {
+                const result = await requestJson('/api/orders/orders', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        items: [
+                            {
+                                product_id: product.id,
+                                quantity
+                            }
+                        ]
+                    })
+                });
+                document.getElementById('order-result').textContent = formatJson(result);
+                log(`Order created for user ${state.currentUser.user_id}.`);
+                await refreshHealth();
+            } catch (error) {
+                document.getElementById('order-result').textContent = error.message;
+                log(`Order failed: ${error.message}`);
+                await refreshHealth();
+            }
+        });
+
+        document.getElementById('message-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const content = document.getElementById('message-content').value;
+
+            if (!state.currentUser || !state.activeConversationUserId) {
+                document.getElementById('message-result').textContent = 'Log in and choose a recipient first.';
+                return;
+            }
+
+            try {
+                const result = await requestJson('/api/chat/messages', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ receiver_id: state.activeConversationUserId, content })
+                });
+                document.getElementById('message-result').textContent = formatJson(result);
+                document.getElementById('message-content').value = '';
+                await loadConversation(true);
+                log(`Message sent from ${state.currentUser.user_id} to ${state.activeConversationUserId}.`);
+            } catch (error) {
+                document.getElementById('message-result').textContent = error.message;
+                log(`Message failed: ${error.message}`);
+            }
+        });
+
+        async function init() {
+            configureExternalLinks();
+            await refreshHealth();
+            await Promise.all([loadProducts(), loadUsers()]);
+            syncChatControls();
+            log('Console initialized.');
+            setInterval(async () => {
+                await refreshHealth();
+                if (state.currentUser && state.activeConversationUserId) {
+                    await loadConversation(true);
+                }
+            }, 15000);
+        }
+
+        init().catch((error) => {
+            log(`Initialization failed: ${error.message}`);
+        });
+    </script>
+</body>
+</html>
