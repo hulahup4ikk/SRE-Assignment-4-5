@@ -1,0 +1,99 @@
+A s s ignm e nt  6
+Gr o u p :   S E
+-
+2 437
+S t u de n t :   Ku z n e ts o v   I va n
+Git hu b :  
+h tt ps :/ / gi t hub. c o m / hula hu p4 ikk/ S R E
+-
+A s s ignm e nt
+E nh a n c e d  doc ke r
+-
+c o m pos e . ym l  w i t h   r e s tar t   poli c i e s
+:
+T h e   r un t i m e  
+s tac k  in
+doc ke r
+-
+c o m pos e . ym l
+wa s   u pda ted  to  in c lu de :
+r e s tar t :   unl e s s
+-
+s topped
+o n   a pp li c a t io n ,   da taba s e ,   a n d  m o nit or ing   c o nta in e r s
+h e a l t h
+-
+c h e c k  s tar t  pe r i ods   to  r e d u c e   f a l s e   n e g a t ives   dur ing   s tar t u p
+a n   N ginx   h e a l t h   c h e c k  s o  th e   p u b li c   g a tew a y   pa r t ic i pa tes   in  
+t h e   s a m e  
+r e c o v e r y   wor k f low
+pa r a m e ter i z e d  C P U  a n d  m e m o r y   li mi ts   f or   e a c h   s e r vi c e   u s ing
+. e nv
+T h e s e   c h a ng e s   r e d u c e   m a nu a l   in ter v e nt i o n   a f ter   tr a n s i e n t  f a il ur e s   a n d  m a ke   t h e  
+r un t i m e   m o r e   pr e d i c tab l e   d ur ing   l oa d  tes t ing .
+a l e r ts . yml
+P r o m e t he u s   a l e r t  c ov
+e r a g e   wa s   e x pa n de d  in
+m o nit or ing/ p r o m e t h e u s /a l e r ts . y m l.
+I m p l e m e nted  a l e r ts :
+M i c r os e r vi c e T a r g e tDow n
+Or de r S e r vi c e Da taba s e D i s c o nn e c ted
+Or de r S e r vi c e Da taba s e E r r o r s
+M i c r os e r vi c e HighE r r or R a te
+M i c r os e r vi c e HighL a te n c yP 95
+M i c r os e r vi c e High C P UU s a g e
+M i c r os e r vi c e High M e m o r y Us a g e
+T h e   Gr a f a n a   da s h boa r d  wa s   upda ted  to  vi s u a li z e :
+tar g e t  a v a il a b il it y
+f ir ing   a l e r t  c o un t
+or de r
+-
+s e r vice   da taba s e   h e a l t h
+r e q u e s t  r a te
+p95  l a te n c y
+pe r
+-
+s e r vi c e   C P U  u s a g e
+pe r
+-
+s e r vi c e   m e m o r y   u s a g e
+5xx   e r r or   r a te
+or de r   da taba s e   e r r or   r a t
+e
+bu s in e s s   c ounter s   s u c h   a s   or de r s ,   l o gins ,   a nd  c h a t  m e s s a g e s
+Al e r t  de li v e r y   n o w  f l ows   t h r o ugh:
+P r o m e t he u s   r ul e   e v a lu a t i o n
+Al e r t m a n a g e r   gr o u p ing   a nd  r o u t ing
+l oc a l   we b h o ok  de li v e r y   to
+a l e r t
+-
+r e c e iv e r
+T hi s   c los e s   th e   pr e vi o u s   g a p  w h e r e   a l e r ts   w e r e   e v a lu a ted 
+b y   P r o m e t h e u s   b u t  n ot 
+s e n t  to  a ny   dow n s tr e a m   n ot if ica t io n   c o m po n e n t.
+C on ta iner   r e s o u r c e   a n d  r e s tar t  m e t r i c s   n ow  c o m e   f r o m   a   de d i c a ted
+c o n ta in e r
+-
+m e t r i c s
+-
+e x po r ter
+s e r vi c e   t h a t  r e a ds   Doc ke r   r un t i m e   s tat i s t i c s   t h r o ugh   t h e  
+Doc ke r   s oc ke t.   C P U  a n d  m e m or y   n o w  u s e
+r un t i m e   c o n ta iner   s tat i s t i c s ,   a n d 
+r e s tar t  f r e q u e n c y   i s   de r iv e d  f r o m   obs e r v e d  c on ta iner   s tar t
+-
+t im e   c h a ng e s   s o  i t 
+r e m a in s   vi s ib l e   e v
+e n   w h e n   Doc ke r   De s ktop   doe s   n ot
+in c r e m e n t
+R e s tar tC o unt
+in   t h e   e x pe c ted  wa y .
+l oa d
+-
+tes t. ps 1
+B e f o r e   lo a d
+:
+Af t e r :
+S t ab il i z e d   gr a p h s
+S e r vice   r e c o ve r y  af t e r   f ail u r e
+:

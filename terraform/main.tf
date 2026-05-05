@@ -125,14 +125,6 @@ resource "aws_security_group" "microservices" {
     cidr_blocks = var.prometheus_ingress_cidr_blocks
   }
 
-  # Microservices ports
-  ingress {
-    from_port   = var.internal_service_from_port
-    to_port     = var.internal_service_to_port
-    protocol    = "tcp"
-    cidr_blocks = var.internal_service_ingress_cidr_blocks
-  }
-
   # Allow all outbound
   egress {
     from_port   = 0
@@ -159,7 +151,7 @@ resource "aws_instance" "microservices" {
     volume_type = var.root_volume_type
   }
 
-  user_data = templatefile("${path.module}/user_data.sh", {
+  user_data = templatefile("${path.module}/bootstrap.sh", {
     ec2_swap_size_mb       = var.ec2_swap_size_mb
     docker_compose_version = var.docker_compose_version
     ec2_app_directory      = var.ec2_app_directory

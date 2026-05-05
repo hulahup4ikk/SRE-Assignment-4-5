@@ -1,0 +1,18 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: local-alert-receiver
+  group_by:
+    - alertname
+    - service
+    - job
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 4h
+
+receivers:
+  - name: local-alert-receiver
+    webhook_configs:
+      - url: http://alert-receiver:8000/alerts
+        send_resolved: true

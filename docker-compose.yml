@@ -1,8 +1,11 @@
 services:
   postgres:
     image: ${POSTGRES_IMAGE}
-    ports:
-      - "${POSTGRES_HOST_PORT}:${POSTGRES_CONTAINER_PORT}"
+    restart: unless-stopped
+    expose:
+      - "${POSTGRES_CONTAINER_PORT}"
+    cpus: "${POSTGRES_CPU_LIMIT:-0.75}"
+    mem_limit: "${POSTGRES_MEM_LIMIT:-768m}"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -16,11 +19,15 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 20s
 
   auth-service:
     build: ./services/auth-service
-    ports:
-      - "${AUTH_SERVICE_PORT}:8000"
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${AUTH_SERVICE_CPU_LIMIT:-0.50}"
+    mem_limit: "${AUTH_SERVICE_MEM_LIMIT:-256m}"
     networks:
       - microservices-network
     environment:
@@ -37,11 +44,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 15s
 
   product-service:
     build: ./services/product-service
-    ports:
-      - "${PRODUCT_SERVICE_PORT}:8000"
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${PRODUCT_SERVICE_CPU_LIMIT:-0.35}"
+    mem_limit: "${PRODUCT_SERVICE_MEM_LIMIT:-192m}"
     networks:
       - microservices-network
     healthcheck:
@@ -49,11 +60,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 15s
 
   order-service:
     build: ./services/order-service
-    ports:
-      - "${ORDER_SERVICE_PORT}:8000"
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${ORDER_SERVICE_CPU_LIMIT:-0.75}"
+    mem_limit: "${ORDER_SERVICE_MEM_LIMIT:-384m}"
     networks:
       - microservices-network
     environment:
@@ -78,11 +93,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
 
   user-service:
     build: ./services/user-service
-    ports:
-      - "${USER_SERVICE_PORT}:8000"
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${USER_SERVICE_CPU_LIMIT:-0.50}"
+    mem_limit: "${USER_SERVICE_MEM_LIMIT:-320m}"
     networks:
       - microservices-network
     environment:
@@ -100,11 +119,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
 
   chat-service:
     build: ./services/chat-service
-    ports:
-      - "${CHAT_SERVICE_PORT}:8000"
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${CHAT_SERVICE_CPU_LIMIT:-0.50}"
+    mem_limit: "${CHAT_SERVICE_MEM_LIMIT:-320m}"
     networks:
       - microservices-network
     environment:
@@ -130,26 +153,44 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
 
   nginx:
     build:
       context: .
       dockerfile: ./nginx/Dockerfile
+    restart: unless-stopped
     ports:
       - "${NGINX_PORT}:80"
+    cpus: "${NGINX_CPU_LIMIT:-0.25}"
+    mem_limit: "${NGINX_MEM_LIMIT:-128m}"
     networks:
       - microservices-network
     depends_on:
-      - auth-service
-      - product-service
-      - order-service
-      - user-service
-      - chat-service
+      auth-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      chat-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
   prometheus:
     image: ${PROMETHEUS_IMAGE}
+    restart: unless-stopped
     ports:
       - "${PROMETHEUS_PORT}:9090"
+    cpus: "${PROMETHEUS_CPU_LIMIT:-0.50}"
+    mem_limit: "${PROMETHEUS_MEM_LIMIT:-512m}"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml
@@ -160,11 +201,69 @@ services:
       - "--web.enable-lifecycle"
     networks:
       - microservices-network
+    depends_on:
+      - alertmanager
+      - container-metrics-exporter
+
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE:-prom/alertmanager:latest}
+    restart: unless-stopped
+    ports:
+      - "${ALERTMANAGER_PORT:-9093}:9093"
+    cpus: "${ALERTMANAGER_CPU_LIMIT:-0.25}"
+    mem_limit: "${ALERTMANAGER_MEM_LIMIT:-192m}"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+    networks:
+      - microservices-network
+    depends_on:
+      alert-receiver:
+        condition: service_healthy
+
+  alert-receiver:
+    build: ./services/alert-receiver
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${ALERT_RECEIVER_CPU_LIMIT:-0.25}"
+    mem_limit: "${ALERT_RECEIVER_MEM_LIMIT:-192m}"
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  container-metrics-exporter:
+    build: ./services/container-metrics-exporter
+    restart: unless-stopped
+    expose:
+      - "8000"
+    cpus: "${CONTAINER_EXPORTER_CPU_LIMIT:-0.25}"
+    mem_limit: "${CONTAINER_EXPORTER_MEM_LIMIT:-192m}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
   grafana:
     image: ${GRAFANA_IMAGE}
+    restart: unless-stopped
     ports:
       - "${GRAFANA_PORT}:3000"
+    cpus: "${GRAFANA_CPU_LIMIT:-0.50}"
+    mem_limit: "${GRAFANA_MEM_LIMIT:-384m}"
     environment:
       GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}

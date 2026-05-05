@@ -16,9 +16,8 @@ The configuration creates:
    - HTTP on port 80
    - Grafana on port 3000
    - Prometheus on port 9090
-   - Internal microservice traffic on ports 8000-8004 inside the VPC
 5. Terraform-generated AWS key pair for SSH access.
-6. EC2 instance running Ubuntu with Docker and Docker Compose installed by `user_data.sh`.
+6. EC2 instance running Ubuntu with Docker and Docker Compose installed by `bootstrap.sh`.
 7. Swap file for small Free Tier instances.
 8. Elastic IP address for a stable public endpoint.
 
@@ -30,7 +29,7 @@ The configuration creates:
 | `terraform/variables.tf` | Input variables |
 | `terraform/terraform.tfvars` | Environment-specific variable values |
 | `terraform/outputs.tf` | Public IP, URLs, instance ID, key information |
-| `terraform/user_data.sh` | EC2 bootstrap script |
+| `terraform/bootstrap.sh` | EC2 bootstrap script |
 
 ## Reproducibility
 

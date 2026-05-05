@@ -50,7 +50,7 @@ A database configuration error (wrong port: 5433 instead of 5432) was introduced
 - `terraform/variables.tf` - Input variables
 - `terraform/outputs.tf` - Output values (public IP, URLs)
 - `terraform/terraform.tfvars` - Variable values
-- `terraform/user_data.sh` - EC2 bootstrap script
+- `terraform/bootstrap.sh` - EC2 bootstrap script
 
 ### Deployment Commands
 ```bash
@@ -59,6 +59,32 @@ terraform init
 terraform plan
 terraform apply
 ```
+
+## Assignment 6: Automation in SRE and Capacity Planning
+
+### Implemented Automation
+1. Docker restart policies with `unless-stopped`
+2. Gateway and service health checks for automated recovery
+3. Pre-deployment configuration validation with `scripts/validate-config.ps1`
+4. Prometheus alerting for downtime, latency, error rate, CPU, memory, and database connectivity
+5. Alertmanager routing with webhook delivery to a local alert receiver
+6. Grafana dashboard updates for operational and capacity metrics
+
+### Capacity Planning Support
+1. Service CPU and memory limits parameterized in `.env.example`
+2. Concurrent order load generator in `scripts/load-test.ps1`
+3. Assignment 6 report documenting metrics, observations, and scaling strategies
+
+### Assignment 6 Files
+- `docker-compose.yml` - Restart policies, health-check tuning, service resource controls
+- `.env.example` - Standardized runtime template including capacity variables
+- `monitoring/prometheus/alerts.yml` - Extended SRE alert rules
+- `monitoring/alertmanager/alertmanager.yml` - Alertmanager routing configuration
+- `monitoring/grafana/dashboards/microservices-dashboard.json` - Capacity and reliability dashboard
+- `services/alert-receiver/*` - Local webhook receiver for alert delivery
+- `scripts/validate-config.ps1` - Pre-deployment config validation
+- `scripts/load-test.ps1` - Repeatable load generation
+- `docs/assignment6-report.md` - Assignment 6 implementation and analysis
 
 ## System Architecture
 
@@ -92,7 +118,9 @@ terraform apply
 7. Inter-service communication (Chat -> User)
 8. PostgreSQL-backed persistence for orders, users, and chat
 9. Incident simulation and response scripts
-10. Comprehensive documentation
+10. Restart-policy based service recovery
+11. Capacity-planning load test workflow
+12. Comprehensive documentation
 
 ## Running the Project
 
@@ -116,6 +144,12 @@ terraform apply
 ./scripts/simulate-incident.sh status # Check status
 ```
 
+### Assignment 6 Validation and Load Test
+```powershell
+.\scripts\validate-config.ps1
+.\scripts\load-test.ps1
+```
+
 ## Screenshots Required for Submission
 1. `docker compose ps` showing all running containers
 2. Grafana dashboard with service health
@@ -125,3 +159,4 @@ terraform apply
 6. System during incident (Order database health disconnected)
 7. System after fix (all green)
 8. Terraform apply output
+9. Grafana dashboard during Assignment 6 load test

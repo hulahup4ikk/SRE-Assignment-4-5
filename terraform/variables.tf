@@ -63,21 +63,6 @@ variable "prometheus_ingress_cidr_blocks" {
   type        = list(string)
 }
 
-variable "internal_service_ingress_cidr_blocks" {
-  description = "Allowed CIDR blocks for internal service-to-service ports"
-  type        = list(string)
-}
-
-variable "internal_service_from_port" {
-  description = "First port in the internal microservices port range"
-  type        = number
-}
-
-variable "internal_service_to_port" {
-  description = "Last port in the internal microservices port range"
-  type        = number
-}
-
 variable "root_volume_size" {
   description = "Root EBS volume size in GiB"
   type        = number

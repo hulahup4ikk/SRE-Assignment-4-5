@@ -41,6 +41,7 @@ curl http://localhost/api/chat/health
 - Application: http://localhost
 - Prometheus: http://localhost:9090
 - Grafana: http://localhost:3000
+- Alertmanager: http://localhost:9093
 - Grafana login: values from `.env` (`GF_SECURITY_ADMIN_USER` / `GF_SECURITY_ADMIN_PASSWORD`)
 
 ## Configuration Files
@@ -57,7 +58,7 @@ curl http://localhost/api/chat/health
 - `order-service` requires a Bearer token, derives the ordering user from JWT claims, validates product availability through `product-service`, and calculates prices on the backend.
 - `chat-service` stores chat history in PostgreSQL, validates Bearer tokens through `auth-service`, and validates sender/receiver identities through `user-service`.
 - This keeps user data ownership inside one service and avoids shared database access between `auth-service` and `user-service`.
-- In this Compose stack `USER_SERVICE_URL` is `http://user-service:8000`, because containers talk to each other on the container port. `localhost:8003` is only the host-side published port.
+- In this Compose stack `USER_SERVICE_URL` is `http://user-service:8000`, because containers talk to each other on the container port. Internal services and PostgreSQL are not published on host ports.
 
 ## AWS Infrastructure Deployment
 
@@ -85,9 +86,6 @@ ssh_ingress_cidr_blocks         = ["0.0.0.0/0"]
 http_ingress_cidr_blocks        = ["0.0.0.0/0"]
 grafana_ingress_cidr_blocks     = ["0.0.0.0/0"]
 prometheus_ingress_cidr_blocks  = ["0.0.0.0/0"]
-internal_service_ingress_cidr_blocks = ["10.0.0.0/16"]
-internal_service_from_port      = 8000
-internal_service_to_port        = 8004
 root_volume_size                = 20
 root_volume_type                = "gp3"
 ec2_swap_size_mb                = 2048
@@ -155,6 +153,7 @@ Open:
 - Application: `http://<public_ip>`
 - Prometheus: `http://<public_ip>:9090`
 - Grafana: `http://<public_ip>:3000`
+- Alertmanager: `http://<public_ip>:9093`
 
 ## Incident Simulation
 

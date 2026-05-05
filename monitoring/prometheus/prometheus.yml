@@ -3,7 +3,9 @@ global:
   evaluation_interval: 15s
 
 alerting:
-  alertmanagers: []
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
 
 rule_files:
   - /etc/prometheus/alerts.yml
@@ -12,6 +14,15 @@ scrape_configs:
   - job_name: 'prometheus'
     static_configs:
       - targets: ['localhost:9090']
+
+  - job_name: 'alertmanager'
+    static_configs:
+      - targets: ['alertmanager:9093']
+
+  - job_name: 'container-metrics-exporter'
+    static_configs:
+      - targets: ['container-metrics-exporter:8000']
+    metrics_path: '/metrics'
 
   - job_name: 'auth-service'
     static_configs:

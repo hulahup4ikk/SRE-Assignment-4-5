@@ -11,7 +11,7 @@ This repository is a university assignment project for a containerized microserv
 - Terraform for AWS infrastructure
 - Incident simulation and postmortem documentation
 
-The project is intended to satisfy Assignment 4-5 style requirements: microservices, Docker Compose deployment, Terraform infrastructure, monitoring, and an incident response simulation.
+The project is intended to satisfy Assignment 4-6 style requirements: microservices, Docker Compose deployment, Terraform infrastructure, monitoring, incident response simulation, and SRE automation.
 
 ## High-Level Architecture
 
@@ -40,19 +40,13 @@ Monitoring:
 
 ## Main Runtime Ports
 
-Local host ports from `.env` and consumed by `docker-compose.yml`:
+Public host ports from `.env` and consumed by `docker-compose.yml`:
 
 - `80` -> nginx
 - `3000` -> grafana
-- `5432` -> postgres
-- `8000` -> auth-service
-- `8001` -> product-service
-- `8002` -> order-service
-- `8003` -> user-service
-- `8004` -> chat-service
 - `9090` -> prometheus
 
-These runtime ports are now parameterized through `.env` instead of being hardcoded in `docker-compose.yml`.
+Auth, product, order, user, chat, and PostgreSQL stay on the internal Docker network and are not published as host ports.
 
 ## Key Files
 
@@ -63,7 +57,7 @@ Infrastructure:
 - `terraform/outputs.tf`: Terraform outputs
 - `terraform/terraform.tfvars`: active Terraform values
 - `terraform/terraform.tfvars.example`: example values
-- `terraform/user_data.sh`: EC2 bootstrap script
+- `terraform/bootstrap.sh`: EC2 bootstrap script
 
 Application:
 
@@ -128,9 +122,6 @@ Key Terraform variables currently defined:
 - `http_ingress_cidr_blocks`
 - `grafana_ingress_cidr_blocks`
 - `prometheus_ingress_cidr_blocks`
-- `internal_service_ingress_cidr_blocks`
-- `internal_service_from_port`
-- `internal_service_to_port`
 - `root_volume_size`
 - `root_volume_type`
 - `ec2_swap_size_mb`
@@ -149,7 +140,7 @@ On Windows, SSH required manual ACL tightening on the `.pem` file before it coul
 
 Terraform does **not** fully deploy the application.
 
-`terraform/user_data.sh` only:
+`terraform/bootstrap.sh` only:
 
 - updates the system
 - creates swap
@@ -284,7 +275,7 @@ Recommended assumptions:
 
 - Treat `.env` as the runtime source of truth for local ports, credentials, and service URLs.
 - Treat `docker-compose.yml` as the wiring layer that consumes `.env`.
-- Treat `terraform/main.tf`, `terraform/variables.tf`, and `terraform/user_data.sh` as infrastructure source of truth.
+- Treat `terraform/main.tf`, `terraform/variables.tf`, and `terraform/bootstrap.sh` as infrastructure source of truth.
 - Prefer PowerShell commands when instructing this user on Windows.
 - Do not assume the app starts on EC2 right after `terraform apply`; it does not.
 - If asked about teacher compliance, answer that AWS infrastructure values are in Terraform variables and runtime values are in `.env`.

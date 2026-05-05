@@ -1,6 +1,25 @@
 groups:
   - name: microservices
     rules:
+      - alert: MicroserviceTargetDown
+        expr: up{job=~"auth-service|product-service|order-service|user-service|chat-service"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Microservice target is down
+          description: "{{ $labels.job }} is unavailable to Prometheus scraping."
+
+      - alert: ContainerMetricsExporterDown
+        expr: absent(up{job="container-metrics-exporter"}) or up{job="container-metrics-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: container-metrics-exporter
+        annotations:
+          summary: Container metrics exporter is unavailable
+          description: Prometheus cannot scrape container-metrics-exporter, so container CPU, memory, and restart dashboards will show no data.
+
       - alert: OrderServiceDatabaseDisconnected
         expr: order_database_connected == 0
         for: 1m
@@ -20,3 +39,66 @@ groups:
         annotations:
           summary: Order Service database connection errors detected
           description: The Order Service is recording database connection failures.
+
+      - alert: MicroserviceHighErrorRate
+        expr: |
+          (
+            sum by (job) (
+              rate({__name__=~"auth_requests_total|product_requests_total|order_requests_total|user_requests_total|chat_requests_total",status=~"5.."}[5m])
+            )
+            /
+            clamp_min(
+              sum by (job) (
+                rate({__name__=~"auth_requests_total|product_requests_total|order_requests_total|user_requests_total|chat_requests_total"}[5m])
+              ),
+              0.001
+            )
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Elevated 5xx error rate detected
+          description: "{{ $labels.job }} is returning 5xx responses for more than 5% of requests."
+
+      - alert: MicroserviceHighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (job, le) (
+              rate({__name__=~"auth_request_duration_seconds_bucket|product_request_duration_seconds_bucket|order_request_duration_seconds_bucket|user_request_duration_seconds_bucket|chat_request_duration_seconds_bucket"}[5m])
+            )
+          ) > 0.75
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: High p95 latency detected
+          description: "{{ $labels.job }} p95 latency exceeded 750ms."
+
+      - alert: MicroserviceHighCPUUsage
+        expr: docker_container_cpu_usage_percent{service=~"auth-service|product-service|order-service|user-service|chat-service"} > 70
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: High CPU usage detected
+          description: "{{ $labels.service }} sustained container CPU usage above 70%."
+
+      - alert: MicroserviceHighMemoryUsage
+        expr: docker_container_memory_utilization_percent{service=~"auth-service|product-service|order-service|user-service|chat-service"} > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: High memory utilization detected
+          description: "{{ $labels.service }} container memory utilization exceeded 80%."
+
+      - alert: ContainerRestartFrequencyHigh
+        expr: changes(docker_container_started_at_seconds{service=~"auth-service|product-service|order-service|user-service|chat-service|nginx|postgres|prometheus|grafana|alertmanager|alert-receiver|container-metrics-exporter"}[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Container restarted recently
+          description: "{{ $labels.service }} restarted within the last 15 minutes."
